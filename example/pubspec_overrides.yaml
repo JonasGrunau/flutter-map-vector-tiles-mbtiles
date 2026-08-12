@@ -1,0 +1,6 @@
+# See ../pubspec_overrides.yaml — the example resolves the host package
+# from the sibling checkout until flutter_map_vector_tiles 2.6.0 is on
+# pub.dev. Delete both files once it is.
+dependency_overrides:
+  flutter_map_vector_tiles:
+    path: ../../flutter-map-vector-tiles

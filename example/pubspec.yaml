@@ -1,0 +1,27 @@
+name: flutter_map_vector_tiles_mbtiles_example
+description: Example app for flutter_map_vector_tiles_mbtiles.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_map: ^8.2.0
+  flutter_map_vector_tiles: ^2.6.0
+  flutter_map_vector_tiles_mbtiles:
+    path: ../
+  latlong2: ">=0.9.1 <0.11.0"
+  # Ships the native SQLite that package:sqlite3 loads. Required on
+  # Android, Windows and Linux; harmless on iOS and macOS, which resolve
+  # the system library instead. Apps consuming this package add it
+  # themselves — that is why it is here and not in the package's pubspec.
+  sqlite3_flutter_libs: ^0.5.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,44 @@
+name: flutter_map_vector_tiles_mbtiles
+description: >-
+  MBTiles support for flutter_map_vector_tiles: render a local .mbtiles
+  archive as a flutter_map vector or raster source, fully offline, with
+  SQLite reads kept off the UI isolate.
+version: 1.0.0
+repository: https://github.com/JonasGrunau/flutter-map-vector-tiles-mbtiles
+issue_tracker: https://github.com/JonasGrunau/flutter-map-vector-tiles-mbtiles/issues
+topics:
+  - flutter-map
+  - vector-tiles
+  - mbtiles
+  - offline
+  - maplibre
+
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  windows:
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_map: ^8.2.0
+  flutter_map_vector_tiles: ^2.6.0
+  latlong2: ">=0.9.1 <0.11.0"
+  # Pure Dart plus FFI: nothing is loaded until an archive is opened.
+  # Capped below 3.0.0 deliberately — 3.x needs SDK 3.10 and bundles a
+  # compiled SQLite into every consumer through a native-assets hook,
+  # used or not. See doc/ARCHITECTURE.md.
+  sqlite3: ^2.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter: {}

@@ -23,12 +23,11 @@ the host package is consumed strictly through its public barrel.
 | File | Description |
 |------|-------------|
 | `pubspec.yaml` | Package manifest — name, `version:` (source of truth for the README install snippet), the `flutter_map_vector_tiles` and `sqlite3` constraints, `platforms:` (no `web`) |
-| `pubspec_overrides.yaml` | Resolves the host package from the sibling checkout while the required host version is unpublished. Excluded by `.pubignore`; delete once the host release is live |
 | `README.md` | User-facing documentation: quick start, `open` options, raster archives, metadata, platform matrix, troubleshooting |
 | `CHANGELOG.md` | One section per released version. Fixed shape — heading, one-sentence summary line, emoji-prefixed bullets grouped by kind (see `CLAUDE.md`) |
 | `CLAUDE.md` | Agent working agreements — doc-sync rules, README/version rules, the host-is-a-dependency rule, release gate. Imports this file via `@AGENTS.md` |
 | `analysis_options.yaml` | `flutter_lints` + strict casts/inference/raw-types, plus `prefer_final_locals`, `unawaited_futures`, `avoid_print`, `directives_ordering` |
-| `.gitignore` / `.pubignore` | Pub reads `.pubignore` **instead of** `.gitignore`, so it repeats every entry and adds the agent docs and `pubspec_overrides.yaml` |
+| `.gitignore` / `.pubignore` | Pub reads `.pubignore` **instead of** `.gitignore`, so it repeats every entry and adds the agent docs. It also keeps a `pubspec_overrides.yaml` entry as a safety net, so a local override created during development can never ship |
 | `LICENSE` | BSD-3-Clause |
 
 ## Subdirectories

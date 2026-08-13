@@ -84,9 +84,12 @@ same change:
   honest.
 - **Version the dependency honestly.** Using a host API added in 2.6.0 means
   the constraint is `^2.6.0`, not `^2.0.0`.
-- **`pubspec_overrides.yaml`** points at the sibling checkout while the host
-  version this package needs is unpublished. It is excluded by `.pubignore`.
-  Delete it (and the one in `example/`) once the host release is live.
+- **Resolve the host from pub.dev.** Both packages are published, so the
+  dependency resolves normally and no `pubspec_overrides.yaml` exists. If you
+  add one to test against an unreleased host, delete it (and the one in
+  `example/`) before publishing — `.pubignore` keeps it out of the archive
+  either way, but pana resolves against pub.dev and will fail on a constraint
+  only the override satisfies.
 
 ## Release gate
 

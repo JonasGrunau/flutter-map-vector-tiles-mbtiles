@@ -14,7 +14,6 @@ attribution, with the tiles coming from a local archive.
 |------|-------------|
 | `lib/main.dart` | The whole example: opens an archive from `MBTILES_PATH`, reads a style, and substitutes the archive for `SOURCE_ID` via `StyleReader.resolveProvider`. Logs every source id the style declares, so a user who does not know theirs can read it off the console |
 | `pubspec.yaml` | Depends on the parent by path. Nothing else is needed — no native SQLite dependency, since `package:sqlite3` 3.x bundles its own |
-| `pubspec_overrides.yaml` | Resolves `flutter_map_vector_tiles` from the sibling checkout while the required host version is unpublished. Delete with the parent's once the host release is live |
 
 ## For AI Agents
 

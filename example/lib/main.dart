@@ -37,9 +37,9 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const MaterialApp(
-        title: 'flutter_map_vector_tiles_mbtiles example',
-        home: MbTilesMapPage(),
-      );
+    title: 'flutter_map_vector_tiles_mbtiles example',
+    home: MbTilesMapPage(),
+  );
 }
 
 class MbTilesMapPage extends StatefulWidget {
@@ -117,7 +117,8 @@ class _MbTilesMapPageState extends State<MbTilesMapPage> {
             options: MapOptions(
               // An archive covers one region, so start inside it rather
               // than wherever the style suggests.
-              initialCenter: bounds?.center ??
+              initialCenter:
+                  bounds?.center ??
                   style.center ??
                   const LatLng(48.137, 11.575),
               initialZoom: style.zoom ?? 12,
@@ -162,10 +163,9 @@ class _Attribution extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final archiveAttribution = archive?.metadata.attribution;
     final parts = <String>[
       for (final attribution in style.attributions) attribution.text,
-      if (archiveAttribution != null) archiveAttribution,
+      ?archive?.metadata.attribution,
     ];
     if (parts.isEmpty) return const SizedBox.shrink();
     return Align(

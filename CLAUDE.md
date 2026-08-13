@@ -61,14 +61,17 @@ same change:
   `pubspec.yaml`. Bumping the pubspec version without touching the README is
   incomplete.
 - **Dependency constraints in that snippet** (`flutter_map`,
-  `flutter_map_vector_tiles`, `sqlite3_flutter_libs`) must match the
-  constraints in `pubspec.yaml` — and `sqlite3_flutter_libs` is deliberately
-  *not* a dependency of this package, only of the consuming app and the
-  example, so the snippet is the only place it is stated.
+  `flutter_map_vector_tiles`) must match the constraints in `pubspec.yaml`.
+  The snippet also promises that no native library or build configuration is
+  needed; that promise is `sqlite3 ^3.0.0`'s build hook, so it only holds
+  while the constraint stays on 3.x.
 - **Package name, repository / issue-tracker URLs, badges** — must match
   `pubspec.yaml`. The flutter_map badge encodes a version range; update it
   when the `flutter_map` constraint moves.
-- **SDK / Flutter minimums** stated in prose must match `environment:`.
+- **SDK / Flutter minimums** stated in prose must match `environment:`. This
+  package's floor is deliberately higher than the host's (Flutter 3.38 vs
+  3.27), because `sqlite3` 3.x needs Dart 3.10 — the README says so, and that
+  sentence has to stay true.
 - **The platform support table** must match `platforms:` in `pubspec.yaml`.
 
 ## The host package is a dependency, not a fork
@@ -96,6 +99,5 @@ Before publishing (see also `CHANGELOG.md`):
    is the one thing unit tests cannot tell you.
 5. `dart pub publish --dry-run` and a pana run.
 
-Expect **150/160** from pana: `sqlite3` is capped below 3.0.0 on purpose and
-loses the "supports latest stable versions" check. `doc/ARCHITECTURE.md`
-records why. Any *other* deduction is a real regression.
+Expect **160/160** from pana. Any deduction is a real regression — most
+likely a dependency constraint that has fallen behind a new major.

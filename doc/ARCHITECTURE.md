@@ -99,22 +99,35 @@ mirroring an archive would store every tile twice and leave a zero-byte
 opt-out covers reads too, so an entry written before a source became
 local cannot shadow the archive.
 
-## Why `sqlite3` is capped below 3.0.0
+## Why `sqlite3` 3.x, and why the SDK floor is higher than the host's
 
-`sqlite3: ^2.4.0` costs 10 pana points ("supports latest stable
-versions"). That is a deliberate trade, not an oversight:
+`sqlite3` 3.x replaced `DynamicLibrary` loading with build hooks: the
+bindings are `@ffi.DefaultAsset` and `hook/build.dart` emits a prebuilt
+SQLite as a `CodeAsset`. There is no `hook/link.dart`, so nothing prunes
+that asset when it goes unused — every app that depends on it bundles
+SQLite whether or not it opens a database.
 
-- **3.x requires Dart SDK ≥ 3.9.999.** This package targets 3.6 /
-  Flutter 3.27, matching the host.
-- **3.x bundles SQLite into every consumer.** It replaced `DynamicLibrary`
-  loading with build hooks: the bindings are `@ffi.DefaultAsset` and
-  `hook/build.dart` emits a compiled SQLite as a `CodeAsset`. There is no
-  `hook/link.dart`, so nothing prunes that asset when it is unused — and
-  iOS/macOS, which currently resolve the system library for free, would
-  start bundling ~1 MB too.
+**In the host package that would be disqualifying**, and it is most of
+why MBTiles is not there: the majority of `flutter_map_vector_tiles`
+users never touch an archive, and charging all of them ~1 MB plus a
+newer Flutter floor for a minority feature is the wrong trade.
 
-In 2.x nothing is loaded until `open()` is called, which is what makes
-this package free for anyone who depends on it transitively. What 3.x
-would buy is dropping `sqlite3_flutter_libs` from consuming apps —
-convenience, not size. Revisit at the next major, or whenever the SDK
-floor moves for other reasons.
+**Here it is the right one.** Everyone who depends on *this* package
+wants an archive reader, so the payload is never dead weight — and it
+replaces the `sqlite3_flutter_libs` those users would otherwise add by
+hand, which shipped a comparable native library on Android, Windows and
+Linux anyway. What they gain is no setup step, no build configuration,
+and prebuilt binaries on platforms where 2.x compiled SQLite from source
+at build time.
+
+The cost is the SDK floor: 3.x needs Dart 3.10, so this package requires
+Flutter 3.38 while the host still supports 3.27. That restriction lands
+only on MBTiles users — the same principle that put this package in a
+separate repo in the first place. It also keeps the package at a clean
+160/160 on pana, where a `^2.x` cap would forfeit the
+"supports latest stable versions" check.
+
+Two API consequences of 3.x worth knowing when reading the code:
+`dispose()` is deprecated in favour of `close()` (which does not exist in
+2.x, so this package cannot span both majors), and `SqliteException`
+takes named parameters.

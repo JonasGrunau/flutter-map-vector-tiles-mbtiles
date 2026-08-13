@@ -81,10 +81,10 @@ class _IsolateReader implements MbTilesReader {
     required this.minZoom,
     required this.maxZoom,
     required this.identity,
-  })  : _isolate = isolate,
-        _responses = responses,
-        _requests = requests,
-        _pending = pending;
+  }) : _isolate = isolate,
+       _responses = responses,
+       _requests = requests,
+       _pending = pending;
 
   static Future<MbTilesReader> open(String path) async {
     // Statted here rather than on the worker: the result is part of the
@@ -132,8 +132,12 @@ class _IsolateReader implements MbTilesReader {
         case null:
           failEverything(const MbTilesException('reader isolate exited'));
         case final List<Object?> error:
-          failEverything(MbTilesException('reader isolate failed: '
-              '${error.isEmpty ? 'unknown' : error.first}'));
+          failEverything(
+            MbTilesException(
+              'reader isolate failed: '
+              '${error.isEmpty ? 'unknown' : error.first}',
+            ),
+          );
       }
     });
 
@@ -228,9 +232,13 @@ void _worker(_Boot boot) {
     minZoom = zooms.$1;
     maxZoom = zooms.$2;
   } catch (e) {
-    database.dispose();
-    boot.reply.send(_Failed('${boot.path} is not a readable MBTiles '
-        'archive (no usable `tiles` table): $e'));
+    database.close();
+    boot.reply.send(
+      _Failed(
+        '${boot.path} is not a readable MBTiles '
+        'archive (no usable `tiles` table): $e',
+      ),
+    );
     return;
   }
 
@@ -239,7 +247,7 @@ void _worker(_Boot boot) {
 
   requests.listen((Object? message) {
     if (message is _Close) {
-      database.dispose();
+      database.close();
       requests.close();
       return;
     }
@@ -288,8 +296,10 @@ Map<String, String> _readMetadata(Database database) {
   if (low == null || high == null) {
     try {
       final row = database
-          .select('SELECT MIN(zoom_level) AS lo, MAX(zoom_level) AS hi '
-              'FROM tiles')
+          .select(
+            'SELECT MIN(zoom_level) AS lo, MAX(zoom_level) AS hi '
+            'FROM tiles',
+          )
           .first;
       low ??= row['lo'] is int ? row['lo'] as int : null;
       high ??= row['hi'] is int ? row['hi'] as int : null;

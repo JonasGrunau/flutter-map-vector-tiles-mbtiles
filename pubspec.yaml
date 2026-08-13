@@ -21,8 +21,10 @@ platforms:
   windows:
 
 environment:
-  sdk: ">=3.6.0 <4.0.0"
-  flutter: ">=3.27.0"
+  # sqlite3 3.x needs Dart 3.10; the odd lower bound mirrors its own, since
+  # Flutter 3.38 ships a beta Dart that rejects a plain ">=3.10.0".
+  sdk: ">=3.9.999 <4.0.0"
+  flutter: ">=3.38.0"
 
 dependencies:
   flutter:
@@ -30,11 +32,11 @@ dependencies:
   flutter_map: ^8.2.0
   flutter_map_vector_tiles: ^2.6.0
   latlong2: ">=0.9.1 <0.11.0"
-  # Pure Dart plus FFI: nothing is loaded until an archive is opened.
-  # Capped below 3.0.0 deliberately — 3.x needs SDK 3.10 and bundles a
-  # compiled SQLite into every consumer through a native-assets hook,
-  # used or not. See doc/ARCHITECTURE.md.
-  sqlite3: ^2.4.0
+  # 3.x bundles a prebuilt SQLite through build hooks, so consuming apps
+  # need no sqlite3_flutter_libs and no build configuration. Everyone who
+  # depends on this package wants an archive reader, so unlike in the host
+  # package that payload is never dead weight. See doc/ARCHITECTURE.md.
+  sqlite3: ^3.0.0
 
 dev_dependencies:
   flutter_test:

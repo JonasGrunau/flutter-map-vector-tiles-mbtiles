@@ -29,11 +29,11 @@ void main() {
   /// An archive with one tile at each of z0 and z1. The z1 tile sits at
   /// TMS row 1, which is XYZ y=0.
   String standardArchive({bool viewSchema = false}) => write(
-        MbTilesArchiveBuilder()
-          ..viewSchema = viewSchema
-          ..addTile(0, 0, 0, [0xa])
-          ..addTile(1, 0, 1, [0xb]),
-      );
+    MbTilesArchiveBuilder()
+      ..viewSchema = viewSchema
+      ..addTile(0, 0, 0, [0xa])
+      ..addTile(1, 0, 1, [0xb]),
+  );
 
   group('tile lookup', () {
     test('flips TMS rows to slippy-map y', () async {
@@ -46,28 +46,37 @@ void main() {
       expect((hit as TileResponseData).bytes, [0xb]);
 
       // …and emphatically not at the unflipped coordinate.
-      expect(await provider.load(const TileKey(1, 0, 1)),
-          isA<TileResponseNotFound>());
+      expect(
+        await provider.load(const TileKey(1, 0, 1)),
+        isA<TileResponseNotFound>(),
+      );
     });
 
-    test('reads the deduplicating map/images view schema identically',
-        () async {
-      final provider = await MbTilesVectorTileProvider.open(
-          standardArchive(viewSchema: true));
-      addTearDown(provider.dispose);
+    test(
+      'reads the deduplicating map/images view schema identically',
+      () async {
+        final provider = await MbTilesVectorTileProvider.open(
+          standardArchive(viewSchema: true),
+        );
+        addTearDown(provider.dispose);
 
-      final hit = await provider.load(const TileKey(1, 0, 0));
-      expect((hit as TileResponseData).bytes, [0xb]);
-      expect(await provider.load(const TileKey(1, 1, 0)),
-          isA<TileResponseNotFound>());
-    });
+        final hit = await provider.load(const TileKey(1, 0, 0));
+        expect((hit as TileResponseData).bytes, [0xb]);
+        expect(
+          await provider.load(const TileKey(1, 1, 0)),
+          isA<TileResponseNotFound>(),
+        );
+      },
+    );
 
     test('an absent tile is not found, not an error', () async {
       final provider = await MbTilesVectorTileProvider.open(standardArchive());
       addTearDown(provider.dispose);
 
-      expect(await provider.load(const TileKey(1, 1, 1)),
-          isA<TileResponseNotFound>());
+      expect(
+        await provider.load(const TileKey(1, 1, 1)),
+        isA<TileResponseNotFound>(),
+      );
     });
 
     test('zooms outside the range are not found without a query', () async {
@@ -78,10 +87,14 @@ void main() {
       );
       addTearDown(provider.dispose);
 
-      expect(await provider.load(const TileKey(0, 0, 0)),
-          isA<TileResponseNotFound>());
-      expect(await provider.load(const TileKey(2, 0, 0)),
-          isA<TileResponseNotFound>());
+      expect(
+        await provider.load(const TileKey(0, 0, 0)),
+        isA<TileResponseNotFound>(),
+      );
+      expect(
+        await provider.load(const TileKey(2, 0, 0)),
+        isA<TileResponseNotFound>(),
+      );
       // The archive itself still has the z0 tile — only the override hid it.
       expect(provider.minimumZoom, 1);
     });
@@ -91,8 +104,10 @@ void main() {
       final provider = await MbTilesVectorTileProvider.open(path);
       addTearDown(provider.dispose);
 
-      expect(await provider.load(const TileKey(0, 0, 0)),
-          isA<TileResponseNotFound>());
+      expect(
+        await provider.load(const TileKey(0, 0, 0)),
+        isA<TileResponseNotFound>(),
+      );
     });
 
     test('concurrent loads of one tile coalesce', () async {
@@ -164,15 +179,19 @@ void main() {
       // worker sniffs the magic bytes and inflates there instead, so the
       // contract this package owns is simply "unchanged bytes out".
       final tile = List.generate(64, (i) => i % 251);
-      final path =
-          write(MbTilesArchiveBuilder()..addTile(0, 0, 0, gzip.encode(tile)));
+      final path = write(
+        MbTilesArchiveBuilder()..addTile(0, 0, 0, gzip.encode(tile)),
+      );
       final provider = await MbTilesVectorTileProvider.open(path);
       addTearDown(provider.dispose);
 
       final response = await provider.load(const TileKey(0, 0, 0));
       final bytes = (response as TileResponseData).bytes;
-      expect(bytes.take(2), [0x1f, 0x8b],
-          reason: 'the provider must not spend UI-isolate time inflating');
+      expect(
+        bytes.take(2),
+        [0x1f, 0x8b],
+        reason: 'the provider must not spend UI-isolate time inflating',
+      );
       expect(gzip.decode(bytes), tile);
     });
   });
@@ -197,8 +216,10 @@ void main() {
     });
 
     test('an explicit key is used verbatim', () async {
-      final provider = await MbTilesVectorTileProvider.open(standardArchive(),
-          cacheKey: 'bundled-region');
+      final provider = await MbTilesVectorTileProvider.open(
+        standardArchive(),
+        cacheKey: 'bundled-region',
+      );
       addTearDown(provider.dispose);
 
       expect(provider.cacheKey, 'bundled-region');
@@ -206,22 +227,30 @@ void main() {
   });
 
   group('lifecycle', () {
-    test('a cancelled token resolves to cancelled, never an exception',
-        () async {
-      final provider = await MbTilesVectorTileProvider.open(standardArchive());
-      addTearDown(provider.dispose);
+    test(
+      'a cancelled token resolves to cancelled, never an exception',
+      () async {
+        final provider = await MbTilesVectorTileProvider.open(
+          standardArchive(),
+        );
+        addTearDown(provider.dispose);
 
-      final token = CancellationToken()..cancel();
-      expect(await provider.load(const TileKey(0, 0, 0), cancellation: token),
-          isA<TileResponseCancelled>());
-    });
+        final token = CancellationToken()..cancel();
+        expect(
+          await provider.load(const TileKey(0, 0, 0), cancellation: token),
+          isA<TileResponseCancelled>(),
+        );
+      },
+    );
 
     test('loads after dispose resolve to cancelled', () async {
       final provider = await MbTilesVectorTileProvider.open(standardArchive());
       provider.dispose();
 
-      expect(await provider.load(const TileKey(0, 0, 0)),
-          isA<TileResponseCancelled>());
+      expect(
+        await provider.load(const TileKey(0, 0, 0)),
+        isA<TileResponseCancelled>(),
+      );
     });
 
     test('dispose is idempotent', () async {

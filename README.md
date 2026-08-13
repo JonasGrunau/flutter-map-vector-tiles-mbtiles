@@ -33,11 +33,13 @@ dependencies:
   flutter_map: ^8.2.0
   flutter_map_vector_tiles: ^2.6.0
   flutter_map_vector_tiles_mbtiles: ^1.0.0
-
-  # Ships the native SQLite library. Required on Android, Windows and
-  # Linux. Not needed on iOS or macOS, which use the system one.
-  sqlite3_flutter_libs: ^0.5.0
 ```
+
+That is the whole setup — no native library to add and no build
+configuration. `package:sqlite3` 3.x bundles a prebuilt SQLite through
+[build hooks](https://dart.dev/tools/hooks), which is also why this
+package needs **Flutter 3.38 / Dart 3.10 or newer**. (The host package
+still supports Flutter 3.27; only MBTiles carries the newer floor.)
 
 ### 2. Open the archive
 
@@ -148,14 +150,17 @@ degrades to null rather than failing the archive.
 
 ## 🖥️ Platform support
 
-| Platform | Works | Needs `sqlite3_flutter_libs` |
-|---|---|---|
-| Android | ✅ | ✅ (~1.5 MB per ABI) |
-| iOS | ✅ | ❌ system library |
-| macOS | ✅ | ❌ system library |
-| Windows | ✅ | ✅ |
-| Linux | ✅ | ✅ |
-| Web | ❌ | — |
+| Platform | Architectures |
+|---|---|
+| Android | `armv7a`, `aarch64`, `x86`, `x64` |
+| iOS | `arm64` (device + simulator), `x64` (simulator) |
+| macOS | `arm64`, `x64` |
+| Windows | `aarch64`, `x64`, `x86` |
+| Linux | `armv7`, `aarch64`, `x64`, `x86`, `riscv64gc` |
+| Web | not supported |
+
+SQLite is bundled per-architecture by `package:sqlite3`'s build hook, so
+there is nothing to install and nothing to configure.
 
 Web is out by construction: archives are SQLite read through `dart:ffi`.
 `open` throws `UnsupportedError` there. For a single-file archive that
@@ -165,8 +170,11 @@ requests.
 
 ## 🐛 Troubleshooting
 
-- **`Failed to load dynamic library 'libsqlite3.so'`** → add
-  `sqlite3_flutter_libs` to your app. Android, Windows and Linux need it.
+- **Version solving fails on `sqlite3`** → your Flutter is older than
+  3.38. SQLite is bundled through build hooks, which need Dart 3.10.
+- **You already depend on `sqlite3_flutter_libs`** → drop it. It exists to
+  ship a native SQLite for `package:sqlite3` 2.x; 3.x bundles its own, and
+  keeping both is redundant.
 - **`MbTilesException: … is not a readable MBTiles archive`** → the file
   is not SQLite, or has no `tiles` table or view. `sqlite3 file.mbtiles
   '.schema tiles'` confirms it quickly.

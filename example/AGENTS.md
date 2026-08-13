@@ -13,7 +13,7 @@ attribution, with the tiles coming from a local archive.
 | File | Description |
 |------|-------------|
 | `lib/main.dart` | The whole example: opens an archive from `MBTILES_PATH`, reads a style, and substitutes the archive for `SOURCE_ID` via `StyleReader.resolveProvider`. Logs every source id the style declares, so a user who does not know theirs can read it off the console |
-| `pubspec.yaml` | Depends on the parent by path — **and on `sqlite3_flutter_libs`**, which the package deliberately does not depend on |
+| `pubspec.yaml` | Depends on the parent by path. Nothing else is needed — no native SQLite dependency, since `package:sqlite3` 3.x bundles its own |
 | `pubspec_overrides.yaml` | Resolves `flutter_map_vector_tiles` from the sibling checkout while the required host version is unpublished. Delete with the parent's once the host release is live |
 
 ## For AI Agents
@@ -23,10 +23,9 @@ attribution, with the tiles coming from a local archive.
 - **The example consumes only the public API** of both packages. Needing an
   import from either package's `src/` is a signal that a barrel is missing an
   export.
-- **`sqlite3_flutter_libs` lives here, not in the package.** That is the whole
-  point of the split: the native library is a cost only MBTiles users should
-  pay. If you ever move it up into `../pubspec.yaml`, the package stops being
-  free for people who depend on it transitively.
+- **Do not add `sqlite3_flutter_libs`.** It is for `package:sqlite3` 2.x; 3.x
+  bundles its own SQLite through a build hook. Adding it back would ship two
+  copies of the same library.
 - **Never commit a `.mbtiles` file.** Archives are large binaries and the
   example takes a path instead. There is no bundled sample.
 - **Keep it small.** This demonstrates the provider, not a feature showcase —
@@ -59,4 +58,4 @@ jank there would mean the reader isolate has regressed to synchronous reads.
 ## Dependencies
 
 - The parent package by path, `flutter_map_vector_tiles`, `flutter_map`,
-  `latlong2`, `sqlite3_flutter_libs`
+  `latlong2`

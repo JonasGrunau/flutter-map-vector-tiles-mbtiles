@@ -72,9 +72,9 @@ flutter test --platform chrome   # proves the web stub still compiles
 ```
 
 Before publishing, additionally run `dart pub publish --dry-run` and `pana`.
-**Expect 150/160** — the deliberate `sqlite3` cap loses the "supports latest
-stable versions" check, and `doc/ARCHITECTURE.md` records why. Any other
-deduction is a regression.
+**Expect 160/160.** Any deduction is a regression — including a dependency
+constraint that falls behind a new major, which is what the `sqlite3 ^3.0.0`
+choice exists to avoid.
 
 ### Common Patterns
 
@@ -99,13 +99,16 @@ deduction is a regression.
   `TileResponse`, `TileKey`, `CancellationToken`, `SingleFlight`, `Logger`.
   2.6.0 is the floor because `cacheBytesToDisk`, `resolveProvider` and the
   `SingleFlight` export all landed there
-- `sqlite3` ^2.4.0 — archive reads, behind the `mbtiles_reader` conditional
-  import only. Capped below 3.0.0 on purpose (see `doc/ARCHITECTURE.md`)
+- `sqlite3` ^3.0.0 — archive reads, behind the `mbtiles_reader` conditional
+  import only. 3.x bundles a prebuilt SQLite through build hooks, which is
+  what makes consuming apps setup-free and what forces the Flutter 3.38 floor
+  (see `doc/ARCHITECTURE.md`). It cannot span both majors: `close()` does not
+  exist in 2.x
 - `flutter_map` ^8.2.0 — `LatLngBounds` in `MbTilesMetadata`
 - `latlong2` — `LatLng` in `MbTilesMetadata`
 - `flutter_lints` ^6.0.0 (dev)
 
-`sqlite3_flutter_libs` is deliberately **not** a dependency: it ships a native
-library that only MBTiles users should pay for, so consuming apps add it
-themselves. The example does, which is why it appears in `example/pubspec.yaml`
-and in the README install snippet but nowhere else.
+`sqlite3_flutter_libs` is **not** needed anywhere — not here, not in the
+example, not in consuming apps. It exists to ship a native SQLite for
+`package:sqlite3` 2.x; 3.x bundles its own. If you see it referenced in an
+issue or an older README, that is the 2.x world.

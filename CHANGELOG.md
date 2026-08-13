@@ -19,6 +19,7 @@ Initial release: MBTiles archives as a `flutter_map_vector_tiles` source.
   local copy already, so nothing is duplicated onto disk and no zero-byte
   markers accumulate for coordinates it does not cover.
 - 🌐 Native only. Archives are SQLite read through `dart:ffi`, so `open`
-  throws `UnsupportedError` on web — use PMTiles there. Android, Windows
-  and Linux additionally need `sqlite3_flutter_libs` in the app; iOS and
-  macOS use the system library.
+  throws `UnsupportedError` on web — use PMTiles there. Android, iOS,
+  macOS, Windows and Linux need no setup at all: `package:sqlite3` 3.x
+  bundles a prebuilt SQLite per architecture through build hooks, which
+  is why this package requires Flutter 3.38 / Dart 3.10.

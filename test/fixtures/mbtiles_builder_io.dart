@@ -14,8 +14,10 @@ void writeArchive({
   try {
     database.execute('CREATE TABLE metadata (name text, value text);');
     for (final entry in metadata.entries) {
-      database.execute('INSERT INTO metadata (name, value) VALUES (?, ?);',
-          [entry.key, entry.value]);
+      database.execute('INSERT INTO metadata (name, value) VALUES (?, ?);', [
+        entry.key,
+        entry.value,
+      ]);
     }
     if (viewSchema) {
       _writeViewSchema(database, tiles);
@@ -23,7 +25,7 @@ void writeArchive({
       _writeFlatSchema(database, tiles);
     }
   } finally {
-    database.dispose();
+    database.close();
   }
 }
 
@@ -32,16 +34,20 @@ void dropTilesTable(String path) {
   try {
     database.execute('DROP TABLE tiles;');
   } finally {
-    database.dispose();
+    database.close();
   }
 }
 
 void _writeFlatSchema(Database database, List<MbTilesFixtureTile> tiles) {
-  database.execute('CREATE TABLE tiles ('
-      'zoom_level integer, tile_column integer, '
-      'tile_row integer, tile_data blob);');
-  database.execute('CREATE UNIQUE INDEX tile_index ON tiles '
-      '(zoom_level, tile_column, tile_row);');
+  database.execute(
+    'CREATE TABLE tiles ('
+    'zoom_level integer, tile_column integer, '
+    'tile_row integer, tile_data blob);',
+  );
+  database.execute(
+    'CREATE UNIQUE INDEX tile_index ON tiles '
+    '(zoom_level, tile_column, tile_row);',
+  );
   for (final tile in tiles) {
     database.execute(
       'INSERT INTO tiles (zoom_level, tile_column, tile_row, tile_data) '
@@ -52,19 +58,25 @@ void _writeFlatSchema(Database database, List<MbTilesFixtureTile> tiles) {
 }
 
 void _writeViewSchema(Database database, List<MbTilesFixtureTile> tiles) {
-  database.execute('CREATE TABLE map ('
-      'zoom_level integer, tile_column integer, '
-      'tile_row integer, tile_id text);');
+  database.execute(
+    'CREATE TABLE map ('
+    'zoom_level integer, tile_column integer, '
+    'tile_row integer, tile_id text);',
+  );
   database.execute('CREATE TABLE images (tile_data blob, tile_id text);');
-  database.execute('CREATE VIEW tiles AS SELECT '
-      'map.zoom_level AS zoom_level, map.tile_column AS tile_column, '
-      'map.tile_row AS tile_row, images.tile_data AS tile_data '
-      'FROM map JOIN images ON images.tile_id = map.tile_id;');
+  database.execute(
+    'CREATE VIEW tiles AS SELECT '
+    'map.zoom_level AS zoom_level, map.tile_column AS tile_column, '
+    'map.tile_row AS tile_row, images.tile_data AS tile_data '
+    'FROM map JOIN images ON images.tile_id = map.tile_id;',
+  );
   for (var i = 0; i < tiles.length; i++) {
     final tile = tiles[i];
     final id = 'tile$i';
-    database.execute('INSERT INTO images (tile_id, tile_data) VALUES (?, ?);',
-        [id, tile.bytes]);
+    database.execute('INSERT INTO images (tile_id, tile_data) VALUES (?, ?);', [
+      id,
+      tile.bytes,
+    ]);
     database.execute(
       'INSERT INTO map (zoom_level, tile_column, tile_row, tile_id) '
       'VALUES (?, ?, ?, ?);',

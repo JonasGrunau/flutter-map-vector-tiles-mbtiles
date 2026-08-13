@@ -7,6 +7,6 @@ import 'mbtiles_reader.dart';
 /// `package:sqlite3`. Callers on web should use `PmTilesVectorTileProvider`
 /// (HTTP range requests) or `MemoryVectorTileProvider` instead.
 Future<MbTilesReader> openMbTilesReader(String path) => throw UnsupportedError(
-      'MBTiles archives are not supported on web: they are SQLite files read '
-      'through dart:ffi. Use PMTiles over HTTP range requests instead.',
-    );
+  'MBTiles archives are not supported on web: they are SQLite files read '
+  'through dart:ffi. Use PMTiles over HTTP range requests instead.',
+);

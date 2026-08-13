@@ -1,7 +1,8 @@
 import 'dart:typed_data';
 
 import 'mbtiles_metadata.dart';
-import 'mbtiles_reader_stub.dart' if (dart.library.io) 'mbtiles_reader_io.dart'
+import 'mbtiles_reader_stub.dart'
+    if (dart.library.io) 'mbtiles_reader_io.dart'
     as impl;
 
 /// An open MBTiles archive, read off the UI isolate.

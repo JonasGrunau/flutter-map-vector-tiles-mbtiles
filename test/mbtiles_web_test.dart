@@ -10,11 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// import that regressed to the `_io` half would fail to compile here long
 /// before it cost the package its web platform tag on pub.dev.
 void main() {
-  test('opening an archive on web is unsupported, not a crash at import',
-      () async {
-    await expectLater(
-      MbTilesVectorTileProvider.open('/tiles/bavaria.mbtiles'),
-      throwsUnsupportedError,
-    );
-  });
+  test(
+    'opening an archive on web is unsupported, not a crash at import',
+    () async {
+      await expectLater(
+        MbTilesVectorTileProvider.open('/tiles/bavaria.mbtiles'),
+        throwsUnsupportedError,
+      );
+    },
+  );
 }

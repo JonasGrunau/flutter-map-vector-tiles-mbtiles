@@ -1,7 +1,8 @@
 import 'dart:typed_data';
 
 import 'mbtiles_builder_stub.dart'
-    if (dart.library.io) 'mbtiles_builder_io.dart' as impl;
+    if (dart.library.io) 'mbtiles_builder_io.dart'
+    as impl;
 
 /// Writes minimal MBTiles archives for tests.
 ///
@@ -40,15 +41,16 @@ class MbTilesArchiveBuilder {
   /// Adds the blob at [z]/[column]/[tmsRow]. [tmsRow] is a **TMS** row,
   /// counted from the bottom — that is how MBTiles stores tiles, and the
   /// flip is the provider's job.
-  void addTile(int z, int column, int tmsRow, List<int> bytes) => _tiles
-      .add(MbTilesFixtureTile(z, column, tmsRow, Uint8List.fromList(bytes)));
+  void addTile(int z, int column, int tmsRow, List<int> bytes) => _tiles.add(
+    MbTilesFixtureTile(z, column, tmsRow, Uint8List.fromList(bytes)),
+  );
 
   void build(String path) => impl.writeArchive(
-        path: path,
-        metadata: metadata,
-        tiles: _tiles,
-        viewSchema: viewSchema,
-      );
+    path: path,
+    metadata: metadata,
+    tiles: _tiles,
+    viewSchema: viewSchema,
+  );
 }
 
 /// One row destined for the archive.

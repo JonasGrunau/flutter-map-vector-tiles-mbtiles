@@ -91,10 +91,12 @@ class MbTilesMetadata {
       minZoom: int.tryParse(values['minzoom']?.trim() ?? ''),
       maxZoom: int.tryParse(values['maxzoom']?.trim() ?? ''),
       bounds: _bounds(values['bounds']),
-      center:
-          centerParts == null ? null : LatLng(centerParts[1], centerParts[0]),
-      centerZoom:
-          centerParts != null && centerParts.length > 2 ? centerParts[2] : null,
+      center: centerParts == null
+          ? null
+          : LatLng(centerParts[1], centerParts[0]),
+      centerZoom: centerParts != null && centerParts.length > 2
+          ? centerParts[2]
+          : null,
     );
   }
 

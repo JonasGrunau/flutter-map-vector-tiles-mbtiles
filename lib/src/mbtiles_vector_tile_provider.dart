@@ -28,9 +28,9 @@ import 'mbtiles_reader.dart';
 ///
 /// **Native only.** Archives are SQLite files read through `dart:ffi`;
 /// [open] throws [UnsupportedError] on web, where PMTiles over HTTP range
-/// requests is the equivalent. On Android, Windows and Linux the app must
-/// also depend on `sqlite3_flutter_libs` to ship the native library;
-/// iOS and macOS use the system one.
+/// requests is the equivalent. The five native platforms need no setup —
+/// `package:sqlite3` bundles a prebuilt SQLite per architecture through a
+/// build hook, which is why this package requires Flutter 3.38.
 class MbTilesVectorTileProvider extends VectorTileProvider {
   final MbTilesReader _reader;
   final Logger _logger;
@@ -59,8 +59,8 @@ class MbTilesVectorTileProvider extends VectorTileProvider {
     required this.minimumZoom,
     required this.maximumZoom,
     required this.cacheKey,
-  })  : _reader = reader,
-        _logger = logger;
+  }) : _reader = reader,
+       _logger = logger;
 
   /// Opens the archive at [path].
   ///
@@ -106,8 +106,11 @@ class MbTilesVectorTileProvider extends VectorTileProvider {
     if (tile.z < minimumZoom || tile.z > maximumZoom || !tile.isValid) {
       return Future.value(const TileResponseNotFound());
     }
-    return _inFlight.run(tile, (token) => _load(tile, token),
-        cancellation: cancellation);
+    return _inFlight.run(
+      tile,
+      (token) => _load(tile, token),
+      cancellation: cancellation,
+    );
   }
 
   Future<TileResponse> _load(TileKey tile, CancellationToken token) async {
